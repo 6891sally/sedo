@@ -127,13 +127,22 @@ var firebaseConfig = {
   .card .penb{position:absolute;left:4px;right:4px;bottom:-10px;background:var(--vermil);color:#fff;border-radius:6px;font-size:15px;padding:2px;border:2px solid var(--ink)}
   @keyframes shake{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
   .bottom{display:flex;gap:12px;align-items:stretch}
-  .evt{padding:8px 12px;display:flex;flex-direction:column;gap:6px}
-  .evt .h{font-size:17px;color:var(--vermil)}
-  .evt .row{gap:8px;flex-wrap:nowrap}
-  .evt .row button{font-size:17px;padding:9px 11px;white-space:nowrap}
-  .log{flex:1;min-width:0;background:rgba(43,37,33,.92);color:var(--paper);border-radius:14px;border:3px solid var(--wood);padding:8px 14px;font-size:17px;overflow:hidden;max-height:132px}
-  .log div{padding:2px 0;border-bottom:1px dashed rgba(246,234,210,.2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .log div:first-child{color:var(--gold2);font-size:19px}
+  .bottom{height:128px}
+  .evt{padding:8px 10px;display:flex;align-items:center;gap:10px;flex:none}
+  .evt .h{height:100%;min-width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-family:'Black Han Sans';font-size:24px;padding:6px 14px;background:var(--vermil);color:#fff}
+  .evt .h .no{font-size:15px;opacity:.85;font-family:'Jua'}
+  .evt .h i{font-style:normal;font-family:'Jua';font-size:14px;color:var(--gold-hi)}
+  .evt .h i::before{content:'눌러서 열기 ▸'}
+  .evt.open .h{background:var(--ink)}
+  .evt.open .h i::before{content:'◂ 닫기'}
+  .evt .row{display:none;gap:8px;flex-wrap:nowrap}
+  .evt.open .row{display:flex;animation:unroll .35s ease-out}
+  @keyframes unroll{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+  .evt .row button{font-size:20px;padding:14px 14px;white-space:nowrap}
+  .log{flex:1;min-width:0;background:rgba(43,37,33,.92);color:var(--paper);border-radius:14px;border:3px solid var(--wood);padding:8px 16px;font-size:18px;line-height:1.3;overflow:hidden}
+  .log div{padding:3px 0;border-bottom:1px dashed rgba(246,234,210,.2)}
+  .log div:first-child{color:var(--gold2);font-size:20px}
 
   /* 모달 */
   .modal{position:fixed;inset:0;background:rgba(30,22,16,.5);display:flex;align-items:center;justify-content:center;z-index:50}
@@ -249,22 +258,23 @@ var firebaseConfig = {
       <div class="bar"><div id="mP" style="background:var(--navy)"></div><span id="mPt"></span></div>
       <div class="bar"><div id="mK" style="background:var(--gold)"></div><span id="mKt"></span></div>
     </div>
+    <button class="ghost" onclick="openReset()">🔄 다시 하기</button>
     <button class="ghost" onclick="openSetup()">⚙️</button>
     <button class="ghost" onclick="show('home')">🏠</button>
   </div>
   <div class="kimrow" id="kimrow"></div>
   <div class="grid" id="grid"></div>
   <div class="bottom">
-    <div class="evt sheet"><div class="h">차별대우</div><div class="row">
+    <div class="evt sheet" id="evt1"><button class="h" onclick="toggleEvt('evt1')"><span class="no">壹</span>차별대우<i></i></button><div class="row">
       <button class="blue" onclick="op({t:'regions'})">🎲 지역 뽑기</button>
       <button class="red" onclick="op({t:'pyRank'})">평안도 벼슬 취소</button>
       <button class="red" onclick="op({t:'pyHalf'})">평안도 재산 절반</button></div></div>
-    <div class="evt sheet"><div class="h">세금내기</div><div class="row">
+    <div class="evt sheet" id="evt2"><button class="h" onclick="toggleEvt('evt2')"><span class="no">貳</span>세금내기<i></i></button><div class="row">
       <button class="gold" onclick="op({t:'lend',n:2})">2냥씩 빌려주기</button>
       <button class="red" onclick="op({t:'repay',n:4})">이자까지 4냥 갚기</button>
       <button class="red" onclick="op({t:'seowon',n:2})">서원에 2냥</button>
       <button class="ghost" onclick="op({t:'clearPen'})">벌칙 끝</button></div></div>
-    <div class="evt sheet"><div class="h">봉기와 정리</div><div class="row">
+    <div class="evt sheet" id="evt3"><button class="h" onclick="toggleEvt('evt3')"><span class="no">參</span>봉기와 정리<i></i></button><div class="row">
       <button class="green" onclick="startRebel()">⚔️ 홍경래의 난</button>
       <button class="blue" onclick="op({t:'view',v:'result'})">📜 결과</button></div></div>
     <div class="log" id="log"></div>
@@ -296,6 +306,7 @@ var firebaseConfig = {
 <!-- 결과 -->
 <div id="result" class="hidden">
   <div class="row"><h1>📜 세도정치 체험 결과</h1><div style="flex:1"></div>
+    <button class="red" onclick="openReset()">🔄 다시 하기</button>
     <button class="ghost" onclick="op({t:'view',v:'main'})">장부로</button></div>
   <div class="stats" id="stats"></div>
   <div id="rlist" class="sheet"></div>
@@ -603,7 +614,39 @@ function renderTV(){
       '<div class="tags">'+tagsHTML(x)+'</div>'+
       (x.pen?'<div class="penb">팔벌려뛰기 30회!</div>':'')+'</div>';
   }).join('');
-  $('log').innerHTML = S.log.slice(0,4).map(function(t){ return '<div>'+t+'</div>'; }).join('');
+  renderLog();
+}
+// 최근 기록: 줄바꿈해서 다 보이게 하고, 칸에 다 안 들어가는 오래된 기록부터 뺀다
+function renderLog(){
+  var el = $('log');
+  el.innerHTML = S.log.slice(0,4).map(function(t){ return '<div>'+t+'</div>'; }).join('');
+  while(el.children.length > 1 && el.scrollHeight > el.clientHeight + 1) el.removeChild(el.lastChild);
+}
+// ===== 다시 하기 (초기화) =====
+// 규칙의 'setup'을 같은 이름으로 다시 불러서 엽전·벼슬·지역·벌칙·홍경래의 난·기록을 모두 처음으로 돌린다
+function openReset(){
+  var K = kims(S);
+  modal('<h2>🔄 다시 하기</h2><div style="font-size:20px">엽전·벼슬·지역·벌칙·홍경래의 난·기록이 모두 처음으로 돌아가요.<br>이름은 그대로 두고 백성은 엽전 '+S.start+'개씩 다시 받아요.</div>'+
+    '<div class="row" style="justify-content:center;flex-direction:column;align-items:stretch">'+
+    '<button class="red" onclick="doReset(true)">같은 안동 김씨로 다시 하기<br><small style="font-size:16px">('+K.map(function(k){return k.name}).join(', ')+')</small></button>'+
+    '<button class="gold" onclick="doReset(false)">🎲 안동 김씨 '+K.length+'명 새로 뽑아서 다시 하기</button>'+
+    '<button class="blue" onclick="closeModal();openSetup()">✏️ 이름부터 새로 넣기</button>'+
+    '<button class="ghost" onclick="closeModal()">취소</button></div>');
+}
+function doReset(sameKim){
+  var names = S.students.map(function(x){ return x.name; }), idx = [];
+  S.students.forEach(function(x, i){ if(x.kim) idx.push(i); });
+  op({t:'setup', names:names, kimIdx: sameKim ? idx : [], kimCount: idx.length || 4, start: S.start || 10});
+  closeModal();
+  ['evt1','evt2','evt3'].forEach(function(k){ $(k).classList.remove('open'); });
+  lastDrawSeen = 0; drawAnim = false;
+  toast(sameKim ? '처음부터 다시 시작해요!' : '안동 김씨를 새로 뽑았어요!');
+}
+
+// 차별대우·세금내기·봉기와 정리: 선생님이 누를 때만 펼치기 (한 번에 하나)
+function toggleEvt(id){
+  ['evt1','evt2','evt3'].forEach(function(k){ $(k).classList.toggle('open', k===id && !$(k).classList.contains('open')); });
+  renderLog();
 }
 function cardMenu(id){
   var x = findS(S,id);
