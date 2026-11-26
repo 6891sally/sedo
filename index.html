@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>세도정치 엽전 장부</title>
+
+<script>
+// ================================================================
+//  ▼▼▼ Firebase 설정 붙여 넣는 곳 ▼▼▼
+//  Firebase 콘솔 → 프로젝트 설정 → 내 앱(웹) → "SDK 설정 및 구성"의
+//  const firebaseConfig = { ... }; 안의 내용을 아래 { } 안에 그대로 붙여 넣으세요.
+//  (databaseURL 줄이 꼭 있어야 해요. 없으면 Realtime Database를 먼저 만든 뒤 다시 복사하세요.)
+//  비워 두면 TV 한 대에서만 쓰는 모드로 작동해요.
+// ================================================================
+var firebaseConfig = {
+  apiKey: "AIzaSyAmW2Vt2QW6uYiBHNiDapb4wGAvWaDUd-g",
+  authDomain: "sedo-yeopjeon.firebaseapp.com",
+  databaseURL: "https://sedo-yeopjeon-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "sedo-yeopjeon",
+  storageBucket: "sedo-yeopjeon.firebasestorage.app",
+  messagingSenderId: "129368815743",
+  appId: "1:129368815743:web:33b97f7dc2989f58e7e74a"
+};
+// ▲▲▲ 여기까지 ▲▲▲
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/coin.png">
+<link rel="preload" as="image" href="img/card.png">
+<style>
+  :root{
+    --ink:#2b2521; --ink2:#4a3f36; --paper:#f6ead2; --paper-hi:#fffaf0; --line:#b8975f;
+    --vermil:#c4432b; --vermil2:#e0603f; --gold:#c99a2e; --gold2:#f0c75a; --gold-hi:#f8e2a0;
+    --teal:#2d7a6c; --navy:#2a4370; --wood:#7a4a26;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{font-family:'Jua',sans-serif;color:var(--ink);background:#efd9ae}
+  body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(rgba(255,248,232,.42),rgba(255,248,232,.42)),url(img/hanji.jpg) center/cover}
+  h1,h2,.title{font-family:'Black Han Sans',sans-serif;font-weight:400;margin:0}
+  button{font-family:'Jua',sans-serif;cursor:pointer;border-radius:12px;color:#fff;background:var(--ink);
+    border:2px solid var(--ink);padding:12px 18px;font-size:20px;line-height:1.2;
+    box-shadow:inset 0 0 0 2px rgba(240,199,90,.7),0 4px 0 rgba(43,37,33,.45);text-shadow:0 1px 1px rgba(0,0,0,.3);transition:transform .05s}
+  button:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px rgba(240,199,90,.7),0 1px 0 rgba(43,37,33,.45)}
+  button:disabled{opacity:.35;cursor:default}
+  button.red{background:var(--vermil)}
+  button.gold{background:linear-gradient(#f5d36e,#d9a83a);color:var(--ink);text-shadow:none;box-shadow:inset 0 0 0 2px #fff1c4,0 4px 0 rgba(43,37,33,.45)}
+  button.green{background:var(--teal)} button.blue{background:var(--navy)}
+  button.ghost{background:rgba(255,250,238,.78);color:var(--ink);text-shadow:none;box-shadow:0 3px 0 rgba(43,37,33,.3)}
+  .hidden{display:none!important}
+  .screen{min-height:100%;padding:18px}
+  input,textarea{font-family:'Jua',sans-serif;font-size:20px;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--paper-hi);color:var(--ink);width:100%}
+  textarea{resize:vertical}
+
+  /* 그림 아이콘 */
+  .coin{display:inline-block;width:1em;height:1em;background:url(img/coin.png) center/contain no-repeat;vertical-align:-.14em}
+  .ic{display:inline-block;background:center/contain no-repeat;vertical-align:middle;flex:none}
+  .ic.gotgan{background-image:url(img/gotgan.png)} .ic.rank{background-image:url(img/rank.png)}
+  .ic.dojang{background-image:url(img/seal.png)} .ic.raid{background-image:url(img/raid.png)} .ic.coinb{background-image:url(img/coin.png)}
+  .seal{display:inline-block;background:var(--vermil);color:#fff;border-radius:4px;padding:3px 10px;font-size:.8em;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+
+  /* 이중 테두리 종이 판 */
+  .sheet{background:rgba(255,250,238,.9);border:3px solid var(--ink);border-radius:16px;
+    box-shadow:inset 0 0 0 4px var(--paper-hi),inset 0 0 0 6px var(--gold),0 6px 18px rgba(60,40,20,.18)}
+
+  /* 첫 화면 */
+  #home{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+  #home h1{font-size:68px;color:var(--ink);letter-spacing:2px;text-shadow:0 2px 0 rgba(255,250,238,.8)}
+  #home h1 em{font-style:normal;color:var(--vermil)}
+  #home .sub{font-size:24px}
+  #home .icons{display:flex;gap:26px;align-items:flex-end}
+  #home .icons .ic{width:96px;height:96px;filter:drop-shadow(0 4px 4px rgba(60,40,20,.25))}
+  #home .big{font-size:30px;padding:22px 40px;min-width:400px;display:flex;align-items:center;justify-content:center;gap:12px}
+  #home .big .ic{width:48px;height:48px}
+  #conn{font-size:18px;background:rgba(255,250,238,.75);border-radius:20px;padding:6px 16px}
+
+  /* 설정 */
+  .panel{padding:20px 24px;max-width:1040px;margin:0 auto}
+  .panel h2{font-size:34px;margin-bottom:8px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .bulk{display:flex;gap:10px;align-items:stretch;margin-top:12px}
+  .bulk textarea{font-size:17px;height:64px}
+  .bulk button{white-space:nowrap;font-size:18px}
+  .namegrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
+  .namegrid label{display:flex;flex-direction:column;gap:4px;font-size:16px;padding:6px;border-radius:10px;border:2px solid var(--line);background:rgba(255,250,238,.6);user-select:none}
+  .namegrid label.k{background:var(--gold-hi);border-color:var(--vermil);position:relative}
+  .namegrid label.k::after{content:'안동 김씨';position:absolute;right:6px;top:4px;font-size:13px;color:#fff;background:var(--vermil);border-radius:3px;padding:0 5px}
+  .namegrid input{font-size:18px;padding:6px}
+
+  /* TV 화면 */
+  #tv{display:flex;flex-direction:column;gap:12px;height:100vh;padding:14px 18px}
+  .top{display:flex;align-items:center;gap:18px}
+  .top h1{font-size:40px;color:var(--ink);white-space:nowrap}
+  .top h1 em{font-style:normal;color:var(--vermil)}
+  .meter{flex:1;display:flex;flex-direction:column;gap:6px;font-size:20px}
+  .bar{height:28px;border-radius:14px;background:rgba(43,37,33,.55);border:2px solid var(--ink);overflow:hidden;position:relative}
+  .bar>div{height:100%;transition:width .6s}
+  .bar span{position:absolute;left:12px;top:1px;font-size:19px;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;white-space:nowrap}
+  .kimrow{display:flex;gap:12px}
+  .kimcard{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 8px;font-size:22px;border-radius:14px;
+    background:linear-gradient(#f8e09a,#e4b857);border:3px solid var(--wood);box-shadow:inset 0 0 0 3px #fbecbf,0 4px 0 rgba(60,40,20,.25)}
+  .kimcard .ic.gotgan{width:62px;height:62px}
+  .kimcard .who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+  .kimcard .who small{font-size:16px;color:var(--vermil)}
+  .kimcard .who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kimcard b{font-family:'Black Han Sans';font-weight:400;font-size:36px;white-space:nowrap}
+  .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px 14px}
+  .card{position:relative;cursor:pointer;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:0;
+    padding:12px 16px;border:0 solid transparent;border-image:url(img/card.png) 72 fill / 32px stretch;
+    filter:drop-shadow(0 3px 2px rgba(60,40,20,.25))}
+  .card>*{position:relative}
+  .card::before{content:'';position:absolute;inset:7px;border-radius:8px;background:transparent}
+  .card .nm{font-size:clamp(20px,1.55vw,30px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .cn{font-family:'Black Han Sans';font-size:clamp(34px,3vw,58px);line-height:1.05}
+  .card .tags{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;font-size:clamp(14px,.95vw,19px);min-height:1.3em}
+  .tag{border-radius:5px;padding:1px 7px;background:var(--teal);color:#fff;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+  .tag .ic{width:1.2em;height:1.2em;margin-left:-3px}
+  .tag.rank{background:var(--navy)}
+  .tag.py{background:var(--vermil)}
+  .card.zero::before{background:rgba(196,67,43,.2)}
+  .card.zero .cn{color:var(--vermil)}
+  .card.pen{animation:shake .5s infinite alternate}
+  .card .penb{position:absolute;left:4px;right:4px;bottom:-10px;background:var(--vermil);color:#fff;border-radius:6px;font-size:15px;padding:2px;border:2px solid var(--ink)}
+  @keyframes shake{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+  .bottom{display:flex;gap:12px;align-items:stretch}
+  .evt{padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+  .evt .h{font-size:17px;color:var(--vermil)}
+  .evt .row{gap:8px;flex-wrap:nowrap}
+  .evt .row button{font-size:17px;padding:9px 11px;white-space:nowrap}
+  .log{flex:1;min-width:0;background:rgba(43,37,33,.92);color:var(--paper);border-radius:14px;border:3px solid var(--wood);padding:8px 14px;font-size:17px;overflow:hidden;max-height:132px}
+  .log div{padding:2px 0;border-bottom:1px dashed rgba(246,234,210,.2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .log div:first-child{color:var(--gold2);font-size:19px}
+
+  /* 모달 */
+  .modal{position:fixed;inset:0;background:rgba(30,22,16,.5);display:flex;align-items:center;justify-content:center;z-index:50}
+  .modal .box{padding:22px 26px;min-width:420px;max-width:92vw;max-height:96vh;overflow:auto;text-align:center;display:flex;flex-direction:column;gap:14px;background:var(--paper)}
+  .modal .box h2{font-size:34px}
+
+  /* 홍경래의 난 */
+  #rebel{display:flex;flex-direction:column;gap:14px;height:100vh;padding:16px 22px;color:var(--paper);
+    background:#1d1714 url(img/rebel-bg.jpg) center/cover}
+  #rebel h1{color:var(--gold2);font-size:46px;display:flex;align-items:center;gap:10px;text-shadow:0 2px 6px #000;white-space:nowrap}
+  #rebel h1 .ic{width:60px;height:60px}
+  .corners{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px}
+  .corner{border:5px solid rgba(201,180,138,.45);border-radius:22px;display:flex;align-items:center;justify-content:center;gap:24px;
+    font-family:'Black Han Sans';font-size:130px;color:rgba(232,214,176,.6);background:rgba(20,15,12,.5);transition:all .1s;text-shadow:0 3px 8px #000}
+  .corner.hl{border-color:var(--gold2);color:var(--gold2);background:rgba(240,199,90,.2);box-shadow:0 0 30px rgba(240,199,90,.55)}
+  .corner.hit{border-color:var(--gold2);background:rgba(196,67,43,.88);color:#fff;font-size:84px;box-shadow:0 0 40px rgba(224,96,63,.8)}
+  .corner.hit .ic.raid{width:min(200px,26vh);height:min(200px,26vh);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+  .corner.hit .t{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05}
+  .corner.hit small{font-family:'Jua';font-size:38px;color:var(--gold-hi)}
+  .rinfo{display:flex;gap:16px;align-items:center;font-size:26px;flex-wrap:wrap;text-shadow:0 1px 4px #000}
+  .rinfo .num{font-family:'Black Han Sans';font-size:54px;color:var(--gold2)}
+  .rinfo button{text-shadow:none}
+  .rinfo button.ghost{background:rgba(20,15,12,.55);color:var(--paper);border-color:var(--paper)}
+  .rinfo .goal{background:rgba(20,15,12,.6);border-radius:12px;padding:6px 14px}
+  .rounds{display:flex;gap:8px}
+  .rounds span{width:44px;height:44px;border-radius:50%;border:3px solid rgba(201,180,138,.6);display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(20,15,12,.5)}
+  .rounds span.now{border-color:var(--gold2);color:var(--ink);background:var(--gold2)} .rounds span.past{background:rgba(201,180,138,.45);color:rgba(255,255,255,.6)}
+  .banner{background:var(--vermil);color:#fff;border-radius:14px;padding:12px 18px;font-size:26px;text-align:center;border:3px solid var(--gold2);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+  .banner.win{background:var(--teal)}
+  .banner.gold{background:linear-gradient(#f5d36e,#d9a83a);color:var(--ink);text-shadow:none}
+
+  /* 결과 */
+  #result{display:flex;flex-direction:column;gap:16px;padding:22px 30px}
+  #result h1{font-size:48px;color:var(--ink)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .stat{padding:16px;text-align:center;font-size:22px}
+  .stat b{display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Black Han Sans';font-weight:400;font-size:56px}
+  .stat b .ic{width:56px;height:56px}
+  .stat.k{background:linear-gradient(#f8e09a,#e4b857)}
+  #rlist{font-size:22px;line-height:1.7;padding:12px 18px}
+  .q{background:rgba(43,37,33,.93);color:var(--paper);border-radius:16px;border:3px solid var(--wood);padding:18px 22px;font-size:28px;line-height:1.5}
+
+  /* 안동 김씨 태블릿 */
+  #kim{padding:10px 12px}
+  .khead{display:flex;align-items:center;gap:12px;border-radius:16px;padding:4px 12px 4px 8px;margin-bottom:10px;position:sticky;top:6px;z-index:5;
+    background:linear-gradient(#f8e09a,#e4b857);border:3px solid var(--wood);box-shadow:inset 0 0 0 3px #fbecbf}
+  .khead .ic.gotgan{width:58px;height:58px}
+  .khead .title{font-size:26px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .khead .ic.dojang{width:44px;height:44px}
+  .khead .mine{font-family:'Black Han Sans';font-size:38px;white-space:nowrap}
+  .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .kbtn{position:relative;color:var(--ink);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    padding:8px 12px;min-height:88px;border:0 solid transparent;border-image:url(img/card.png) 72 fill / 24px stretch;border-radius:0;
+    box-shadow:none;text-shadow:none;filter:drop-shadow(0 3px 2px rgba(60,40,20,.25))}
+  .kbtn:active{box-shadow:none}
+  .kbtn>*{position:relative}
+  .kbtn::before{content:'';position:absolute;inset:6px;border-radius:8px}
+  .kbtn .nm{font-size:22px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kbtn .cn{font-family:'Black Han Sans';font-size:29px;line-height:1.05}
+  .kbtn .tags{font-size:13px;min-height:1.3em;display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+  .kbtn.zero::before{background:rgba(196,67,43,.2)}
+  .kbtn.zero .cn{color:var(--vermil)}
+  .kact{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .kact button{font-size:24px;padding:16px 10px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .kact button .ic{width:34px;height:34px}
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:640px;margin:26px auto}
+  .pick button{font-size:30px;padding:22px;display:flex;align-items:center;justify-content:center;gap:10px}
+  .pick button .ic{width:44px;height:44px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:30px;font-size:20px;z-index:60;border:2px solid var(--gold2)}
+  #net{position:fixed;right:12px;bottom:12px;z-index:55;background:var(--vermil);color:#fff;border-radius:20px;padding:6px 14px;font-size:16px;border:2px solid var(--ink)}
+</style>
+</head>
+<body>
+
+<!-- 첫 화면 -->
+<div id="home" class="screen">
+  <div class="seal" style="font-size:22px">1862년, 조선</div>
+  <div class="icons"><i class="ic dojang"></i><i class="ic gotgan" style="width:120px;height:120px"></i><i class="ic coinb"></i><i class="ic rank"></i></div>
+  <h1>세도정치 <em>엽전</em> 장부</h1>
+  <div class="sub">바둑알 대신 쓰는 <span class="coin"></span> 엽전 장부</div>
+  <button class="big red" onclick="go('tv')">📺 선생님 화면 (TV)</button>
+  <button class="big gold" onclick="go('kim')"><i class="ic dojang"></i> 안동 김씨 태블릿</button>
+  <div id="conn"></div>
+</div>
+
+<!-- 설정 -->
+<div id="setup" class="screen hidden">
+  <div class="panel sheet">
+    <h2>체험 준비</h2>
+    <div class="row" style="font-size:20px">
+      <span>학생 수</span><input id="sN" type="number" min="6" max="30" value="20" style="width:90px" onchange="buildNames()">
+      <span>안동 김씨</span><input id="sK" type="number" min="1" max="8" value="4" style="width:80px">
+      <span>시작 엽전</span><input id="sC" type="number" min="1" max="30" value="10" style="width:80px">
+    </div>
+    <div class="bulk">
+      <textarea id="bulk" placeholder="이름 한꺼번에 넣기: 명렬표에서 이름 칸을 복사해 여기에 붙여 넣으세요 (한 줄에 한 명, 탭·쉼표로 나뉘어도 돼요)"></textarea>
+      <button class="blue" onclick="bulkNames()">이름 칸에 채우기</button>
+    </div>
+    <p style="font-size:17px;margin:10px 0 0">이름은 비워 두면 '1번, 2번…'으로 나와요. 이름 칸을 <b>두 번 누르면</b> 안동 김씨로 직접 정할 수 있어요(노란 칸). 아무도 안 정하면 무작위로 뽑아요.</p>
+    <div class="namegrid" id="names"></div>
+    <div class="row" style="justify-content:flex-end">
+      <button class="ghost" onclick="show('home')">취소</button>
+      <button class="red" onclick="doSetup()">세도정치 시작!</button>
+    </div>
+  </div>
+</div>
+
+<!-- TV 화면 -->
+<div id="tv" class="hidden">
+  <div class="top">
+    <h1>세도정치 <em>엽전</em> 장부</h1>
+    <div class="meter">
+      <div class="bar"><div id="mP" style="background:var(--navy)"></div><span id="mPt"></span></div>
+      <div class="bar"><div id="mK" style="background:var(--gold)"></div><span id="mKt"></span></div>
+    </div>
+    <button class="ghost" onclick="openSetup()">⚙️</button>
+    <button class="ghost" onclick="show('home')">🏠</button>
+  </div>
+  <div class="kimrow" id="kimrow"></div>
+  <div class="grid" id="grid"></div>
+  <div class="bottom">
+    <div class="evt sheet"><div class="h">차별대우</div><div class="row">
+      <button class="blue" onclick="op({t:'regions'})">🎲 지역 뽑기</button>
+      <button class="red" onclick="op({t:'pyRank'})">평안도 벼슬 취소</button>
+      <button class="red" onclick="op({t:'pyHalf'})">평안도 재산 절반</button></div></div>
+    <div class="evt sheet"><div class="h">세금내기</div><div class="row">
+      <button class="gold" onclick="op({t:'lend',n:2})">2냥씩 빌려주기</button>
+      <button class="red" onclick="op({t:'repay',n:4})">이자까지 4냥 갚기</button>
+      <button class="red" onclick="op({t:'seowon',n:2})">서원에 2냥</button>
+      <button class="ghost" onclick="op({t:'clearPen'})">벌칙 끝</button></div></div>
+    <div class="evt sheet"><div class="h">봉기와 정리</div><div class="row">
+      <button class="green" onclick="startRebel()">⚔️ 홍경래의 난</button>
+      <button class="blue" onclick="op({t:'view',v:'result'})">📜 결과</button></div></div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<!-- 홍경래의 난 -->
+<div id="rebel" class="hidden">
+  <div class="rinfo">
+    <h1><i class="ic raid"></i>홍경래의 난</h1>
+    <div class="rounds" id="rounds"></div>
+    <div style="flex:1"></div>
+    <div>살아남은 홍경래군 <span class="num" id="rAlive">0</span>명</div>
+    <button class="ghost" style="font-size:26px" onclick="op({t:'rAlive',d:-1})">−1</button>
+    <button class="ghost" style="font-size:26px" onclick="op({t:'rAlive',d:1})">+1</button>
+  </div>
+  <div id="rMsg" class="banner hidden"></div>
+  <div class="corners" id="corners"></div>
+  <div class="rinfo" style="font-size:22px">
+    <span id="rGoal" class="goal"></span>
+    <div style="flex:1"></div>
+    <button class="gold hidden" id="bRevive" onclick="op({t:'rRevive'})">🔓 진주 농민군 감옥 습격 (부활)</button>
+    <button class="red" id="bDraw" style="font-size:28px" onclick="op({t:'rDraw'})">관군 출동! 번호 뽑기</button>
+    <button class="blue" id="bNext" onclick="op({t:'rNext'})">다음 라운드 ▶</button>
+    <button class="ghost" onclick="op({t:'view',v:'main'})">장부로</button>
+  </div>
+</div>
+
+<!-- 결과 -->
+<div id="result" class="hidden">
+  <div class="row"><h1>📜 세도정치 체험 결과</h1><div style="flex:1"></div>
+    <button class="ghost" onclick="op({t:'view',v:'main'})">장부로</button></div>
+  <div class="stats" id="stats"></div>
+  <div id="rlist" class="sheet"></div>
+  <div class="q">🤔 생각해 봅시다<br>엽전은 누구에게 모였나요? 백성들은 왜 힘들었을까요? 이것이 바로 <b style="color:var(--gold2)">세도정치의 문제점</b>이에요.</div>
+</div>
+
+<!-- 안동 김씨 태블릿 -->
+<div id="kim" class="hidden">
+  <div id="kPick">
+    <h2 style="text-align:center;font-size:36px;margin-top:20px">나는 안동 김씨 누구인가?</h2>
+    <div class="pick" id="kPickList"></div>
+    <div style="text-align:center"><button class="ghost" onclick="show('home')">🏠 처음으로</button></div>
+  </div>
+  <div id="kMain" class="hidden">
+    <div class="khead">
+      <i class="ic gotgan"></i>
+      <div class="title">안동 김씨 <span id="kName"></span>의 곳간</div>
+      <i class="ic dojang"></i>
+      <div class="mine"><span class="coin"></span> <span id="kMine">0</span></div>
+      <button class="ghost" style="font-size:16px;padding:8px 10px" onclick="kimId=null;save('kimId','');renderKim()">바꾸기</button>
+    </div>
+    <div class="kgrid" id="kGrid"></div>
+  </div>
+</div>
+
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="box sheet" id="mbox"></div></div>
+<div id="toast" class="toast hidden"></div>
+<div id="net" class="hidden">⚠️ 연결이 끊겼어요 — 다시 연결되면 저절로 맞춰져요</div>
+
+<script>
+// ===== 세도정치 엽전 장부 : 규칙 (이 부분은 고치지 마세요) =====
+var REGIONS = ['평안도', '경기도', '충청도', '강원도', '전라도', '경상도'];
+
+function emptyState() {
+  return {
+    v: 0, ready: false, start: 10, students: [], log: [], view: 'main',
+    r: { on: false, round: 0, total: 0, alive: 0, threshold: 10, lastDraw: 0, drawId: 0, revived: false, done: false }
+  };
+}
+function shuffleArr(a) {
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function findS(s, id) { for (var i = 0; i < s.students.length; i++) if (s.students[i].id === id) return s.students[i]; return null; }
+function people(s) { return s.students.filter(function (x) { return !x.kim; }); }
+function kims(s) { return s.students.filter(function (x) { return x.kim; }); }
+function josa(w, a, b) { var c = w.charCodeAt(w.length - 1); if (c < 0xAC00 || c > 0xD7A3) return w + a; return w + (((c - 0xAC00) % 28) ? a : b); }
+function addLog(s, t) { s.log.unshift(t); if (s.log.length > 12) s.log.length = 12; }
+
+function applyOp(s, op) {
+  var i, st, k, amt, list, short;
+  switch (op.t) {
+    case 'setup': {
+      var v = s.v; s = emptyState(); s.v = v; s.ready = true; s.start = op.start || 10;
+      var names = op.names;
+      var kimIdx = op.kimIdx && op.kimIdx.length ? op.kimIdx :
+        shuffleArr(names.map(function (_, j) { return j; })).slice(0, op.kimCount || 4);
+      for (i = 0; i < names.length; i++) {
+        var isKim = kimIdx.indexOf(i) >= 0;
+        s.students.push({ id: 'p' + i, name: names[i], kim: isKim, coins: isKim ? 0 : s.start, rank: false, region: '', pen: false });
+      }
+      addLog(s, '세도정치가 시작되었어요! 백성들은 엽전 ' + s.start + '개씩 받았어요.');
+      return s;
+    }
+    case 'take': // 안동 김씨가 백성에게서 엽전 걷기 (세금·뇌물)
+      st = findS(s, op.id); k = findS(s, op.by); if (!st || !k) return s;
+      amt = Math.min(op.n, st.coins); if (amt <= 0) return s;
+      st.coins -= amt; k.coins += amt;
+      addLog(s, '안동 김씨 ' + josa(k.name, '이', '가') + ' ' + st.name + '에게서 ' + (op.bribe ? '뇌물' : '엽전') + ' ' + amt + '개를 받았어요.');
+      return s;
+    case 'give': // 안동 김씨 곳간에서 백성에게 주기
+      st = findS(s, op.id); k = findS(s, op.by); if (!st || !k) return s;
+      amt = Math.min(op.n, k.coins); if (amt <= 0) return s;
+      k.coins -= amt; st.coins += amt;
+      addLog(s, '안동 김씨 ' + josa(k.name, '이', '가') + ' ' + st.name + '에게 엽전 ' + amt + '개를 주었어요.');
+      return s;
+    case 'rank':
+      st = findS(s, op.id); k = findS(s, op.by); if (!st) return s;
+      st.rank = !!op.v;
+      addLog(s, (k ? '안동 김씨 ' + josa(k.name, '이', '가') + ' ' : '') + st.name + (op.v ? '에게 벼슬을 주었어요.' : '의 벼슬을 빼앗았어요.'));
+      return s;
+    case 'adj': // 선생님이 직접 고치기
+      st = findS(s, op.id); if (!st) return s;
+      st.coins = Math.max(0, st.coins + op.d);
+      return s;
+    case 'pen':
+      st = findS(s, op.id); if (st) st.pen = !!op.v; return s;
+    case 'clearPen':
+      s.students.forEach(function (x) { x.pen = false; }); return s;
+    case 'regions': {
+      list = shuffleArr(people(s).slice());
+      var py = Math.round(list.length * 0.25), others = REGIONS.slice(1);
+      list.forEach(function (x, j) { x.region = j < py ? '평안도' : others[(j - py) % others.length]; });
+      addLog(s, '제비뽑기로 사는 지역이 정해졌어요. 평안도 사람은 ' + py + '명!');
+      return s;
+    }
+    case 'pyRank':
+      list = people(s).filter(function (x) { return x.region === '평안도'; });
+      list.forEach(function (x) { x.rank = false; });
+      addLog(s, '평안도 사람 ' + list.length + '명의 벼슬이 모두 취소되었어요!');
+      return s;
+    case 'pyHalf':
+      amt = 0;
+      people(s).forEach(function (x) { if (x.region === '평안도') { var h = Math.ceil(x.coins / 2); x.coins -= h; amt += h; } });
+      addLog(s, '평안도 사람들이 청나라 사신 접대비로 엽전 ' + amt + '개를 내놓았어요.');
+      return s;
+    case 'lend':
+      people(s).forEach(function (x) { x.coins += op.n; });
+      addLog(s, '안동 김씨가 "고맙지?" 하며 백성들에게 엽전 ' + op.n + '개씩 빌려주었어요.');
+      return s;
+    case 'repay': // 빌린 돈 + 이자 → 안동 김씨 곳간으로
+      list = kims(s); short = 0; amt = 0;
+      people(s).forEach(function (x) {
+        var pay = Math.min(op.n, x.coins); x.coins -= pay; amt += pay;
+        for (var q = 0; q < pay; q++) if (list.length) list[(amt - pay + q) % list.length].coins++;
+        if (pay < op.n) { x.pen = true; short++; }
+      });
+      addLog(s, '이자까지 쳐서 ' + op.n + '개씩 갚으래요! 안동 김씨 곳간에 ' + amt + '개가 들어갔어요. 못 갚은 사람 ' + short + '명.');
+      return s;
+    case 'seowon':
+      short = 0; amt = 0;
+      people(s).forEach(function (x) {
+        var pay = Math.min(op.n, x.coins); x.coins -= pay; amt += pay;
+        if (pay < op.n) { x.pen = true; short++; }
+      });
+      addLog(s, '서원에 엽전 ' + op.n + '개씩! 서원이 엽전 ' + amt + '개를 가져갔어요. 못 낸 사람 ' + short + '명.');
+      return s;
+    case 'view':
+      s.view = op.v; return s;
+    case 'rStart':
+      s.r = { on: true, round: 1, total: people(s).length, alive: people(s).length, threshold: op.threshold || 10, lastDraw: 0, drawId: 0, revived: false, done: false, drawn: false };
+      s.view = 'rebel';
+      addLog(s, '백성들이 봉기를 일으켰어요! 홍경래군 ' + s.r.total + '명 출동!');
+      return s;
+    case 'rDraw':
+      if (!s.r.on || s.r.done || s.r.drawn) return s;
+      s.r.lastDraw = 1 + Math.floor(Math.random() * 4); s.r.drawId++; s.r.drawn = true;
+      addLog(s, s.r.round + '라운드: 관군이 ' + s.r.lastDraw + '번으로 쳐들어갔어요!');
+      return s;
+    case 'rAlive':
+      s.r.alive = Math.max(0, Math.min(s.r.total, s.r.alive + op.d)); return s;
+    case 'rNext':
+      if (!s.r.drawn) return s;
+      if (s.r.round >= 5) { s.r.done = true; addLog(s, '홍경래의 난 끝! 살아남은 홍경래군 ' + s.r.alive + '명.'); return s; }
+      s.r.round++; s.r.drawn = false; s.r.lastDraw = 0; return s;
+    case 'rRevive':
+      s.r.alive = s.r.total; s.r.revived = true;
+      addLog(s, '진주 농민군이 감옥을 습격했어요! 잡혀간 사람들이 모두 돌아왔어요.');
+      return s;
+  }
+  return s;
+}
+// ===== 규칙 끝 =====
+
+
+// ===== 저장·연결 =====
+var LS = 'sedo_';
+function load(k, d){ try{ var v = localStorage.getItem(LS+k); return v===null? d : v; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(LS+k, v); }catch(e){} }
+var FB_ON = !!(firebaseConfig && firebaseConfig.apiKey);   // config가 있으면 Firebase 모드
+var mode = null, kimId = load('kimId','') || null;
+var S = emptyState();
+if(!FB_ON){ try{ var cached = JSON.parse(load('state','null')); if(cached) S = cached; }catch(e){} }
+var busy = false, lastDrawSeen = S.r ? S.r.drawId : 0, drawAnim = false;
+var dbRef = null, gotFirst = false, online = false, fbErr = '', pendingGo = null;
+
+function $(id){ return document.getElementById(id); }
+function toast(t){ var e=$('toast'); e.textContent=t; e.classList.remove('hidden'); clearTimeout(toast.t); toast.t=setTimeout(function(){e.classList.add('hidden')},2400); }
+function connText(){
+  $('conn').textContent = !FB_ON ? '🔌 기기 한 대 모드: 이 기기에서만 장부가 저장돼요 (firebaseConfig가 비어 있음)'
+    : fbErr ? '⚠️ ' + fbErr
+    : online ? '🔗 Firebase에 연결됨: TV와 태블릿이 같은 장부를 실시간으로 봐요'
+    : '⏳ Firebase에 연결하는 중…';
+  $('net').classList.toggle('hidden', !(FB_ON && gotFirst && !online && mode));
+}
+
+// Realtime Database는 빈 배열을 저장하지 않아서, 읽어 올 때 장부 모양을 다시 맞춰 줘요.
+function toArr(a){
+  if(!a) return [];
+  if(Array.isArray(a)) return a.filter(function(x){ return x != null; });
+  return Object.keys(a).sort(function(p,q){ return p-q; }).map(function(k){ return a[k]; });
+}
+function normalize(v){
+  var s = emptyState(), k;
+  if(!v || typeof v !== 'object') return s;
+  for(k in v) s[k] = v[k];
+  s.students = toArr(v.students).map(function(x){
+    return { id:x.id, name:String(x.name||''), kim:!!x.kim, coins:+x.coins||0, rank:!!x.rank, region:x.region||'', pen:!!x.pen };
+  });
+  s.log = toArr(v.log);
+  var r = emptyState().r, vr = v.r || {}; for(k in vr) r[k] = vr[k]; s.r = r;
+  return s;
+}
+
+function loadScript(src){ return new Promise(function(ok, no){ var e=document.createElement('script'); e.src=src; e.onload=ok; e.onerror=no; document.head.appendChild(e); }); }
+function startFirebase(){
+  if(!FB_ON) return;
+  if(!firebaseConfig.databaseURL){ fbErr = 'firebaseConfig에 databaseURL이 없어요. Realtime Database를 만든 뒤 config를 다시 복사해 주세요.'; connText(); return; }
+  var V = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  loadScript(V+'firebase-app-compat.js').then(function(){ return loadScript(V+'firebase-database-compat.js'); }).then(function(){
+    firebase.initializeApp(firebaseConfig);
+    var db = firebase.database();
+    dbRef = db.ref('sedo/state');
+    db.ref('.info/connected').on('value', function(s){ online = !!s.val(); connText(); });
+    dbRef.on('value', function(snap){ onRemote(snap.val()); },
+      function(err){ fbErr = '장부를 읽을 수 없어요. 보안 규칙을 확인해 주세요. (' + (err && err.code || err) + ')'; connText(); toast(fbErr); });
+  }).catch(function(){ fbErr = 'Firebase를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; connText(); });
+}
+function onRemote(v){
+  var first = !gotFirst; gotFirst = true;
+  S = normalize(v);
+  if(first){ lastDrawSeen = S.r.drawId; connText(); if(pendingGo){ var m = pendingGo; pendingGo = null; go(m); return; } }
+  render();
+}
+
+function op(o){
+  if(busy) return;
+  if(!FB_ON){
+    S = applyOp(S, o); S.v = (S.v||0)+1; save('state', JSON.stringify(S)); render(); return;
+  }
+  if(!dbRef || !gotFirst){ toast(fbErr || '장부와 연결하는 중이에요. 잠시 뒤 다시 눌러 주세요.'); return; }
+  busy = true;
+  var guard = setTimeout(function(){ busy = false; toast('연결이 느려요. 화면이 안 바뀌면 다시 눌러 주세요.'); }, 6000);
+  // 트랜잭션 안에서 규칙(applyOp)을 적용 → 여러 기기가 동시에 눌러도 엽전이 꼬이지 않아요.
+  // 세 번째 인자 false: 서버에 확정된 결과만 화면에 보여 줘요(번호 뽑기가 모든 화면에서 같게).
+  dbRef.transaction(function(cur){
+    var s = applyOp(normalize(cur), o); s.v = (s.v||0)+1;
+    return JSON.parse(JSON.stringify(s));
+  }, function(err){
+    clearTimeout(guard); busy = false;
+    if(err) toast('저장하지 못했어요: ' + (err.code || err.message || err));
+  }, false);
+}
+
+// ===== 화면 전환 =====
+var SCREENS = ['home','setup','tv','rebel','result','kim'];
+function show(id){ SCREENS.forEach(function(s){ $(s).classList.toggle('hidden', s!==id); }); if(id==='home'){ mode=null; closeModal(); connText(); } }
+function go(m){
+  if(m==='kim' && !FB_ON){ toast('태블릿을 쓰려면 index.html 위쪽에 firebaseConfig를 넣어 주세요.'); return; }
+  if(FB_ON && !gotFirst){ pendingGo = m; toast(fbErr || '장부를 불러오는 중이에요…'); return; }
+  mode = m; connText();
+  if(m==='tv' && !S.ready){ openSetup(); return; }
+  render();
+}
+function render(){
+  if(mode==='tv'){
+    if(!$('setup').classList.contains('hidden')) return;   // 준비 화면을 쓰는 중에는 그대로 둬요
+    var v = S.view==='rebel' ? 'rebel' : S.view==='result' ? 'result' : 'tv';
+    show(v); mode='tv';
+    if(v==='tv') renderTV(); else if(v==='rebel') renderRebel(); else renderResult();
+  } else if(mode==='kim'){ show('kim'); mode='kim'; renderKim(); }
+}
+
+// ===== 설정 =====
+var kimPick = [];
+function openSetup(){ show('setup'); mode='tv'; kimPick=[]; buildNames(); }
+function buildNames(fill){
+  var n = Math.max(6, Math.min(30, +$('sN').value||20)), old = [];
+  if(fill) old = fill;
+  else {
+    document.querySelectorAll('#names input').forEach(function(x){ old.push(x.value); });
+    if(!old.length && S.students.length) old = S.students.map(function(x){ return /^\d+번$/.test(x.name)?'':x.name; });
+  }
+  kimPick = kimPick.filter(function(i){ return i < n; });
+  var h=''; for(var i=0;i<n;i++) h+='<label data-i="'+i+'" class="'+(kimPick.indexOf(i)>=0?'k':'')+'" ondblclick="toggleKim('+i+')">'+(i+1)+'번<input value="'+(old[i]||'').replace(/"/g,'')+'"></label>';
+  $('names').innerHTML = h;
+}
+function bulkNames(){
+  var t = $('bulk').value;
+  if(!t.trim()){ toast('붙여 넣은 이름이 없어요.'); return; }
+  var parts = /[\n\t,;]/.test(t) ? t.split(/[\n\t,;]+/) : t.split(/\s+/);
+  var names = parts.map(function(x){ return x.replace(/^\s*\d+\s*(번|\.|\))?\s*/, '').replace(/[<>"'\\]/g,'').trim(); })
+    .filter(function(x){ return x && !/^\d+$/.test(x) && !/^(남|여|이름|성명|번호|성별)$/.test(x); });
+  if(!names.length){ toast('이름을 찾지 못했어요.'); return; }
+  if(names.length > 30){ toast('30명까지만 넣을 수 있어서 앞의 30명만 넣었어요.'); names = names.slice(0,30); }
+  else toast(names.length + '명의 이름을 넣었어요.');
+  $('sN').value = Math.max(6, names.length);
+  buildNames(names);
+}
+function toggleKim(i){ var j=kimPick.indexOf(i); if(j>=0) kimPick.splice(j,1); else kimPick.push(i); document.querySelector('#names label[data-i="'+i+'"]').classList.toggle('k'); }
+function doSetup(){
+  var names=[]; document.querySelectorAll('#names input').forEach(function(x,i){ names.push(x.value.replace(/[<>"'\\]/g,'').trim() || (i+1)+'번'); });
+  if(S.ready && !confirm('새로 시작하면 지금 장부가 지워져요. 시작할까요?')) return;
+  op({t:'setup', names:names, kimIdx:kimPick.slice(), kimCount:+$('sK').value||4, start:+$('sC').value||10});
+  $('setup').classList.add('hidden'); mode='tv'; render();
+}
+
+// ===== TV =====
+function tagsHTML(x){
+  return (x.rank?'<span class="tag rank"><i class="ic rank"></i>벼슬</span>':'')+
+    (x.region?'<span class="tag'+(x.region==='평안도'?' py':'')+'">'+x.region+'</span>':'');
+}
+function renderTV(){
+  var P = people(S), K = kims(S);
+  var pSum = P.reduce(function(a,x){return a+x.coins},0), kSum = K.reduce(function(a,x){return a+x.coins},0), mx = Math.max(1,pSum,kSum);
+  $('mP').style.width = (pSum/mx*100)+'%'; $('mPt').textContent = '백성 '+P.length+'명 엽전 합계 '+pSum;
+  $('mK').style.width = (kSum/mx*100)+'%'; $('mKt').textContent = '안동 김씨 '+K.length+'명 곳간 '+kSum;
+  $('kimrow').innerHTML = K.map(function(k){
+    return '<div class="kimcard"><i class="ic gotgan"></i><div class="who"><small>안동 김씨 곳간</small><span>'+k.name+'</span></div>'+
+      '<b><span class="coin"></span> '+k.coins+'</b></div>';
+  }).join('');
+  $('grid').innerHTML = P.map(function(x){
+    var cls = 'card'+(x.coins===0?' zero':'')+(x.pen?' pen':'');
+    return '<div class="'+cls+'" onclick="cardMenu(\''+x.id+'\')"><div class="nm">'+x.name+'</div><div class="cn"><span class="coin"></span> '+x.coins+'</div>'+
+      '<div class="tags">'+tagsHTML(x)+'</div>'+
+      (x.pen?'<div class="penb">팔벌려뛰기 30회!</div>':'')+'</div>';
+  }).join('');
+  $('log').innerHTML = S.log.slice(0,4).map(function(t){ return '<div>'+t+'</div>'; }).join('');
+}
+function cardMenu(id){
+  var x = findS(S,id);
+  modal('<h2>'+x.name+'</h2><div style="font-size:24px"><span class="coin"></span> '+x.coins+'개 '+(x.rank?'· 벼슬 있음':'· 벼슬 없음')+'</div>'+
+    '<div class="row" style="justify-content:center"><button class="red" onclick="op({t:\'adj\',id:\''+id+'\',d:-1});closeModal()">엽전 −1</button>'+
+    '<button class="green" onclick="op({t:\'adj\',id:\''+id+'\',d:1});closeModal()">엽전 +1</button></div>'+
+    '<div class="row" style="justify-content:center"><button class="blue" onclick="op({t:\'rank\',id:\''+id+'\',v:'+(!x.rank)+'});closeModal()">'+(x.rank?'벼슬 빼앗기':'벼슬 주기')+'</button>'+
+    '<button class="ghost" onclick="op({t:\'pen\',id:\''+id+'\',v:'+(!x.pen)+'});closeModal()">'+(x.pen?'벌칙 끝':'벌칙 주기')+'</button></div>'+
+    '<button class="ghost" onclick="closeModal()">닫기</button>');
+}
+function startRebel(){
+  if(S.r && S.r.on && !S.r.done){ op({t:'view',v:'rebel'}); return; }
+  var n = people(S).length, def = Math.max(1, Math.round(n*0.6));
+  modal('<h2>⚔️ 홍경래의 난</h2><div style="font-size:20px">홍경래군(백성) '+n+'명이 4곳 중 한 곳에 숨어요.<br>5라운드 뒤 몇 명 이상 살아남아야 홍경래군이 이길까요?</div>'+
+    '<div class="row" style="justify-content:center;font-size:24px"><input id="thIn" type="number" value="'+def+'" style="width:100px;text-align:center"> 명 이상</div>'+
+    '<div style="font-size:16px;opacity:.8">3라운드에 한 번 부활이 있어서 보통 백성의 절반 남짓이 살아남아요. 홍경래군에게 불리하게 하려면 숫자를 조금 높게 잡으세요.</div>'+
+    '<div class="row" style="justify-content:center"><button class="ghost" onclick="closeModal()">취소</button><button class="green" onclick="op({t:\'rStart\',threshold:+$(\'thIn\').value});closeModal()">봉기 시작!</button></div>');
+}
+
+// ===== 홍경래의 난 =====
+function renderRebel(){
+  var r = S.r, h='';
+  for(var i=1;i<=5;i++) h+='<span class="'+(i<r.round||(i===r.round&&r.done)?'past':i===r.round?'now':'')+'">'+i+'</span>';
+  $('rounds').innerHTML = h;
+  $('rAlive').textContent = r.alive;
+  $('rGoal').textContent = '목표: 5라운드 뒤 '+r.threshold+'명 이상 살아남기 (처음 '+r.total+'명)';
+  var msg = $('rMsg'); msg.className='banner hidden';
+  if(r.done){ var win = r.alive>=r.threshold; msg.className='banner'+(win?' win':''); msg.textContent = win? '🎉 홍경래군 '+r.alive+'명 생존! 백성들이 버텨 냈어요!' : '😢 홍경래군 '+r.alive+'명만 남았어요. 안동 김씨 세력의 승리… 봉기는 쉽지 않았어요.'; }
+  else if(r.round===3 && !r.revived){ msg.className='banner gold'; msg.textContent='📣 3라운드! 진주 농민군이 관군 몰래 감옥을 습격한대요. 잡혀간 사람들은 부활할 수 있어요!'; }
+  else if(r.drawn && r.lastDraw && !drawAnim){ msg.className='banner'; msg.textContent='🚨 '+r.lastDraw+'번에 숨은 홍경래군은 감옥으로! "세도정치 물러가라!" 외치며 끌려가요. 잡힌 인원만큼 −1을 눌러 주세요.'; }
+  $('bRevive').classList.toggle('hidden', !(r.round===3 && !r.revived && !r.done));
+  $('bDraw').disabled = r.drawn || r.done;
+  $('bNext').disabled = !r.drawn || r.done;
+  $('bNext').textContent = r.round>=5 ? '결과 보기 ▶' : '다음 라운드 ▶';
+  if(r.drawId !== lastDrawSeen && r.drawn){ lastDrawSeen = r.drawId; animateDraw(r.lastDraw); return; }
+  lastDrawSeen = r.drawId;
+  if(!drawAnim) drawCorners(r.drawn ? r.lastDraw : 0, 0);
+}
+function drawCorners(hit, hl){
+  var h=''; [1,2,3,4].forEach(function(i){
+    h += '<div class="corner'+(i===hit?' hit':'')+(i===hl?' hl':'')+'">'+
+      (i===hit?'<i class="ic raid"></i><div class="t">'+i+'번<small>관군 습격!</small></div>':i)+'</div>';
+  }); $('corners').innerHTML = h;
+}
+function animateDraw(target){
+  drawAnim = true; var seq=[], i, cur=Math.floor(Math.random()*4);
+  for(i=0;i<14;i++){ cur=(cur+1)%4; seq.push(cur+1); }
+  while(seq[seq.length-1]!==target){ cur=(cur+1)%4; seq.push(cur+1); }
+  var k=0;
+  (function step(){
+    if(k<seq.length){ drawCorners(0, seq[k]); var d = 70 + k*k*1.2; k++; setTimeout(step, Math.min(d,420)); }
+    else { drawAnim=false; drawCorners(target,0); renderRebel(); }
+  })();
+}
+
+// ===== 결과 =====
+function renderResult(){
+  var P=people(S), K=kims(S);
+  var pSum=P.reduce(function(a,x){return a+x.coins},0), kSum=K.reduce(function(a,x){return a+x.coins},0);
+  var noRank=P.filter(function(x){return !x.rank}), zero=P.filter(function(x){return x.coins===0});
+  var avg = P.length? (pSum/P.length).toFixed(1):0, kavg = K.length? (kSum/K.length).toFixed(1):0;
+  $('stats').innerHTML =
+    '<div class="stat sheet">처음 백성 1명 엽전<b><i class="ic coinb"></i>'+S.start+'</b></div>'+
+    '<div class="stat sheet">지금 백성 1명 평균<b><i class="ic coinb"></i>'+avg+'</b></div>'+
+    '<div class="stat sheet k">안동 김씨 1명 평균<b><i class="ic gotgan"></i>'+kavg+'</b></div>'+
+    '<div class="stat sheet">벼슬 받은 백성<b><i class="ic rank"></i>'+(P.length-noRank.length)+'/'+P.length+'</b></div>';
+  var bad = P.filter(function(x){return !x.rank || x.coins===0});
+  $('rlist').innerHTML = '📌 <b>규칙 제5항</b>: 벼슬을 못 받았거나 엽전이 없는 사람 → <b style="color:var(--vermil)">'+bad.length+'명</b> '+
+    (bad.length? '('+bad.map(function(x){return x.name}).join(', ')+')' : '')+
+    '<br>💸 엽전이 하나도 없는 사람: '+zero.length+'명'+(S.r&&S.r.done?' · ⚔️ 홍경래의 난 생존 '+S.r.alive+'명':'');
+}
+
+// ===== 안동 김씨 태블릿 =====
+var kSel = null;
+function renderKim(){
+  var K = kims(S);
+  if(!S.ready){ $('kPick').classList.remove('hidden'); $('kMain').classList.add('hidden'); $('kPickList').innerHTML='<div style="grid-column:1/3;text-align:center;font-size:24px">선생님 화면에서 체험을 시작하면 여기에 이름이 나와요…</div>'; return; }
+  var me = kimId && findS(S,kimId);
+  if(!me || !me.kim){
+    $('kPick').classList.remove('hidden'); $('kMain').classList.add('hidden');
+    if(kSel){ kSel=null; closeModal(); }
+    $('kPickList').innerHTML = K.map(function(k){ return '<button class="gold" onclick="kimId=\''+k.id+'\';save(\'kimId\',kimId);renderKim()"><i class="ic dojang"></i>'+k.name+'</button>'; }).join('');
+    return;
+  }
+  $('kPick').classList.add('hidden'); $('kMain').classList.remove('hidden');
+  $('kName').textContent = me.name; $('kMine').textContent = me.coins;
+  $('kGrid').innerHTML = people(S).map(function(x){
+    return '<button class="kbtn'+(x.coins===0?' zero':'')+'" onclick="kimMenu(\''+x.id+'\')"><span class="nm">'+x.name+'</span><span class="cn"><span class="coin"></span> '+x.coins+'</span>'+
+      '<span class="tags">'+tagsHTML(x)+'</span></button>';
+  }).join('');
+  if(kSel && !$('modal').classList.contains('hidden')) kimMenu(kSel, true);
+}
+function kimMenu(id, refresh){
+  kSel = id; var x = findS(S,id), me = findS(S,kimId);
+  if(!x || !me){ closeModal(); return; }
+  var html = '<h2>'+x.name+' <span style="font-size:28px"><span class="coin"></span> '+x.coins+'</span></h2>'+
+    '<div class="kact">'+
+    '<button class="red" '+(x.coins<1?'disabled':'')+' onclick="op({t:\'take\',by:kimId,id:\''+id+'\',n:1})">엽전 1개 걷기</button>'+
+    '<button class="red" '+(x.coins<2?'disabled':'')+' onclick="op({t:\'take\',by:kimId,id:\''+id+'\',n:2})">엽전 2개 걷기</button>'+
+    '<button class="gold" '+(x.coins<1?'disabled':'')+' onclick="op({t:\'take\',by:kimId,id:\''+id+'\',n:1,bribe:true})">🤫 뇌물 1개 받기</button>'+
+    '<button class="green" '+(me.coins<1?'disabled':'')+' onclick="op({t:\'give\',by:kimId,id:\''+id+'\',n:1})">엽전 1개 주기</button>'+
+    '<button class="blue" style="grid-column:1/3" onclick="op({t:\'rank\',by:kimId,id:\''+id+'\',v:'+(!x.rank)+'})"><i class="ic rank"></i>'+(x.rank?'벼슬 빼앗기':'벼슬 주기')+'</button>'+
+    '</div><button class="ghost" onclick="kSel=null;closeModal()">닫기</button>';
+  if(refresh) $('mbox').innerHTML = html; else modal(html);
+}
+
+// ===== 공통 =====
+function modal(h){ $('mbox').innerHTML = h; $('modal').classList.remove('hidden'); }
+function closeModal(){ $('modal').classList.add('hidden'); kSel=null; }
+connText();
+startFirebase();
+</script>
+</body>
+</html>
